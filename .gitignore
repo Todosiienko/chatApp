@@ -13,6 +13,7 @@ dist
 dist-ssr
 coverage
 *.local
+ssh-keygen -t ed25519 -C "todosiienko.oleks@gmail.com"
 
 # Editor directories and files
 .vscode/*
@@ -34,3 +35,8 @@ coverage
 
 # Vitest
 __screenshots__/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
