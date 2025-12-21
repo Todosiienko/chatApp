@@ -1,5 +1,5 @@
 import Cerebras from '@cerebras/cerebras_cloud_sdk'
-console.log('CEREBRAS_API_KEY', import.meta.env.VITE_CEREBRAS_API_KEY)
+
 const client = new Cerebras({
   apiKey: import.meta.env.VITE_CEREBRAS_API_KEY,
 })

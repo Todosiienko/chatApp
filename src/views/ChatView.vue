@@ -2,11 +2,11 @@
     <div class="chatViewContainer">
         <div class="chatViewContent">
             <div v-if="!chatsStore.activeChat" class="emptyChatMessage">
-                <p>Pick a chat to continue, or start a new conversation</p>
+                <p>Where should we begin?</p>
             </div>
             <MessageList v-else class="messageList" />
         </div>
-        <InputBox />
+        <InputBox class="inputBox" />
     </div>
 </template>
 <script setup lang="ts">
@@ -24,6 +24,7 @@ import InputBox from '../components/InputBox.vue'
     .chatViewContent {
         flex: 1;
         overflow-y: auto;
+        max-height: 80vh;
 
         .emptyChatMessage {
             display: flex;

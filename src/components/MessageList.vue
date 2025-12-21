@@ -4,11 +4,7 @@
             <p>No messages yet. Start a conversation!</p>
         </div>
         <div v-else class="messages">
-            <ChatMessage 
-                v-for="msg in chatsStore.activeChat.messages" 
-                :key="msg.id" 
-                :message="msg" 
-            />
+            <ChatMessage v-for="msg in chatsStore.activeChat.messages" :key="msg.id" :message="msg" />
         </div>
     </div>
 </template>
@@ -23,7 +19,7 @@ const chatsStore = useChatsStore()
     height: 100%;
     display: flex;
     flex-direction: column;
-    
+
     .emptyState {
         display: flex;
         justify-content: center;
@@ -31,7 +27,7 @@ const chatsStore = useChatsStore()
         height: 100%;
         color: rgba(0, 0, 0, 0.5);
     }
-    
+
     .messages {
         flex: 1;
         overflow-y: auto;

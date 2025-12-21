@@ -1,5 +1,6 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { useRouter } from 'vue-router'
 
 export interface Message {
   role: 'user' | 'assistant' | 'system'
@@ -15,9 +16,10 @@ export interface Chat {
 }
 
 export const useChatsStore = defineStore('chats', () => {
+  const router = useRouter()
   const chats = ref<Chat[]>([])
   const activeChat = ref<Chat | null>(null)
-  
+
   const addMessage = (message: Message) => {
     if (activeChat.value) {
       activeChat.value.messages.push({
@@ -27,17 +29,24 @@ export const useChatsStore = defineStore('chats', () => {
       })
     }
   }
-  
-  const createNewChat = () => {
+
+  const createNewChat = (title: string = 'New Chat') => {
+    if (title.length > 20) {
+      title = title[0]?.toUpperCase() + title.substring(1, 20) + '...'
+    } else {
+      title = title[0]?.toUpperCase() + title.substring(1)
+    }
+
     const newChat: Chat = {
       id: Date.now().toString(),
-      title: 'New Chat',
+      title,
       messages: [],
     }
     chats.value.push(newChat)
     activeChat.value = newChat
+    router.push(`/chat/${newChat.id}`)
     return newChat
   }
-  
+
   return { chats, activeChat, addMessage, createNewChat }
 })

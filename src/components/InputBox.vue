@@ -21,7 +21,7 @@ const sendMessage = async () => {
 
     // Ensure we have an active chat
     if (!chatsStore.activeChat) {
-        chatsStore.createNewChat()
+        chatsStore.createNewChat(message.value)
     }
 
     const userMessage: Message = {

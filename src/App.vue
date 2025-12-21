@@ -1,13 +1,14 @@
 <template>
   <v-responsive class="border rounded">
     <v-app>
-      <v-app-bar title="AI Chatting App"></v-app-bar>
+      <v-app-bar title="AI Chatting App">
+        <v-btn @click="createNewChat" class="newChatButton">
+          <v-icon>mdi-message-outline</v-icon>
+          New Chat
+        </v-btn>
+      </v-app-bar>
 
-      <v-navigation-drawer>
-        <v-list>
-          <v-list-item title="Navigation drawer"></v-list-item>
-        </v-list>
-      </v-navigation-drawer>
+      <SideBar />
 
       <v-main class="main">
         <v-container class="container">
@@ -19,12 +20,39 @@
 </template>
 <script setup lang="ts">
 import ChatView from './views/ChatView.vue'
+import SideBar from './components/SideBar.vue'
 import { useChatsStore } from './stores/chats'
+import { onBeforeMount } from 'vue'
+import { useRouter } from 'vue-router'
 const chatsStore = useChatsStore();
+const router = useRouter()
+
+function createNewChat() {
+  chatsStore.activeChat = null
+  router.push('/')
+}
+
+window.addEventListener('beforeunload', () => {
+  if (chatsStore.chats.length > 0) {
+    localStorage.setItem('chats', JSON.stringify(chatsStore.chats))
+  }
+})
+
+onBeforeMount(() => {
+  if (localStorage.getItem('chats')) {
+    chatsStore.chats = JSON.parse(localStorage.getItem('chats') || '[]')
+  }
+})
+
 </script>
 
 <style lang="scss">
 @use '../src/assets/style.scss';
+
+
+.newChatButton {
+  cursor: pointer;
+}
 
 .main {
   height: 100%;
