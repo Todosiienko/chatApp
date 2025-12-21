@@ -1,8 +1,8 @@
 <template>
     <div class="inputBoxContainer">
         <v-text-field v-model.trim="message" placeholder="Ask a question..." @keyup.enter="sendMessage" variant="solo"
-            class="inputBox" append-inner-icon="mdi-send" @click:append-inner="sendMessage" :disabled="isLoading"
-            :loading="isLoading">
+            class="inputBox" append-inner-icon="mdi-send" @click:append-inner="sendMessage" :disabled="chatsStore.isLoading"
+            :loading="chatsStore.isLoading">
         </v-text-field>
     </div>
 </template>
@@ -14,10 +14,9 @@ import type { Message } from '../stores/chats'
 
 const chatsStore = useChatsStore()
 const message = ref('')
-const isLoading = ref(false)
 
 const sendMessage = async () => {
-    if (isLoading.value) return
+    if (chatsStore.isLoading) return
 
     if (!message.value) return
 
@@ -33,7 +32,7 @@ const sendMessage = async () => {
     chatsStore.addMessage(userMessage)
 
     message.value = ''
-    isLoading.value = true
+    chatsStore.isLoading = true
 
     try {
         const messages = chatsStore.activeChat!.messages.map(msg => ({
@@ -56,7 +55,7 @@ const sendMessage = async () => {
             content: 'Sorry, I encountered an error. Please try again.',
         })
     } finally {
-        isLoading.value = false
+        chatsStore.isLoading = false
     }
 }
 </script>

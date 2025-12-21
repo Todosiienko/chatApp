@@ -5,6 +5,10 @@
         </div>
         <div v-else class="messages">
             <ChatMessage v-for="msg in chatsStore.activeChat.messages" :key="msg.id" :message="msg" />
+            <div v-if="chatsStore.isLoading" class="loadingIndicator">
+                <v-progress-circular indeterminate color="primary" size="32"></v-progress-circular>
+                <span class="loadingText">AI is thinking...</span>
+            </div>
         </div>
     </div>
 </template>
@@ -35,6 +39,19 @@ const chatsStore = useChatsStore()
         display: flex;
         flex-direction: column;
         gap: 12px;
+    }
+
+    .loadingIndicator {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        margin-top: 8px;
+
+        .loadingText {
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 0.9rem;
+        }
     }
 }
 </style>

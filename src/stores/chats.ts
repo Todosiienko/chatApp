@@ -19,6 +19,7 @@ export const useChatsStore = defineStore('chats', () => {
   const router = useRouter()
   const chats = ref<Chat[]>([])
   const activeChat = ref<Chat | null>(null)
+  const isLoading = ref(false)
 
   const addMessage = (message: Message) => {
     if (activeChat.value) {
@@ -48,5 +49,5 @@ export const useChatsStore = defineStore('chats', () => {
     return newChat
   }
 
-  return { chats, activeChat, addMessage, createNewChat }
+  return { chats, activeChat, isLoading, addMessage, createNewChat }
 })

@@ -5,7 +5,7 @@
         <template v-slot:prepend>
           <v-app-bar-nav-icon @click="drawer = !drawer"></v-app-bar-nav-icon>
         </template>
-        <v-btn :prepend-icon="theme === 'light' ? 'mdi-weather-sunny' : 'mdi-weather-night'" text="Toggle Theme" slim
+        <v-btn :prepend-icon="theme === 'light' ? 'mdi-weather-sunny' : 'mdi-weather-night'" text="Theme" slim
           @click="setTheme"></v-btn>
         <v-btn @click="createNewChat" class="newChatButton">
           <v-icon>mdi-message-outline</v-icon>
