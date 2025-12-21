@@ -1,5 +1,5 @@
 <template>
-    <v-navigation-drawer>
+    <v-navigation-drawer :model-value="drawer" @update:model-value="updateModelValueHandler">
         <v-list class="chatList">
             <v-list-subheader>Your Chats</v-list-subheader>
             <v-list-item v-for="chat in chatList" :key="chat.id" @click="chatClickHandler(chat)"
@@ -16,12 +16,22 @@ import { computed } from 'vue'
 const chatsStore = useChatsStore()
 const router = useRouter()
 
+const props = defineProps<{
+    drawer: boolean
+}>()
+const emits = defineEmits<{
+    (e: 'update:modelValue', value: boolean): void
+}>()
 
 const chatList = computed(() => {
     return [...chatsStore.chats].reverse()
 })
 
-function chatClickHandler(chat: Chat) {
+function updateModelValueHandler(value: boolean): void {
+    emits('update:modelValue', value)
+}
+
+function chatClickHandler(chat: Chat): void {
     chatsStore.activeChat = chat
     router.push(`/chat/${chat.id}`)
 }

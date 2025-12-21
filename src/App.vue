@@ -2,13 +2,16 @@
   <v-responsive class="border rounded">
     <v-app>
       <v-app-bar title="AI Chatting App">
+        <template v-slot:prepend>
+          <v-app-bar-nav-icon @click="drawer = !drawer"></v-app-bar-nav-icon>
+        </template>
         <v-btn @click="createNewChat" class="newChatButton">
           <v-icon>mdi-message-outline</v-icon>
           New Chat
         </v-btn>
       </v-app-bar>
 
-      <SideBar />
+      <SideBar :drawer="drawer" @update:modelValue="(v) => drawer = v" />
 
       <v-main class="main">
         <v-container class="container">
@@ -21,12 +24,14 @@
 <script setup lang="ts">
 import SideBar from './components/SideBar.vue'
 import { useChatsStore, type Chat } from './stores/chats'
-import { onBeforeMount, watch, onUnmounted } from 'vue'
+import { onBeforeMount, watch, onUnmounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 const chatsStore = useChatsStore()
 const router = useRouter()
 const route = useRoute()
+
+const drawer = ref(true)
 
 function createNewChat(): void {
   chatsStore.activeChat = null
