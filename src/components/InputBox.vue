@@ -19,35 +19,31 @@ const isLoading = ref(false)
 const sendMessage = async () => {
     if (isLoading.value) return
 
-    // Ensure we have an active chat
+    if (!message.value) return
+
     if (!chatsStore.activeChat) {
         chatsStore.createNewChat(message.value)
     }
 
     const userMessage: Message = {
         role: 'user',
-        content: message.value.trim(),
+        content: message.value,
     }
 
-    // Add user message to chat
     chatsStore.addMessage(userMessage)
 
-    const currentMessage = message.value.trim()
     message.value = ''
     isLoading.value = true
 
     try {
-        // Get all messages for context
         const messages = chatsStore.activeChat!.messages.map(msg => ({
             role: msg.role,
             content: msg.content,
         }))
 
-        // Call Cerebras API
         const response = await createChatCompletion(messages)
 
         if (response) {
-            // Add assistant response to chat
             chatsStore.addMessage({
                 role: 'assistant',
                 content: response.content || '',
@@ -55,7 +51,6 @@ const sendMessage = async () => {
         }
     } catch (error) {
         console.error('Failed to send message:', error)
-        // Add error message
         chatsStore.addMessage({
             role: 'assistant',
             content: 'Sorry, I encountered an error. Please try again.',

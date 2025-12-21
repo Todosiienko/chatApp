@@ -12,17 +12,16 @@
 
       <v-main class="main">
         <v-container class="container">
-          <chat-view class="chatView" />
+          <router-view class="chatView" />
         </v-container>
       </v-main>
     </v-app>
   </v-responsive>
 </template>
 <script setup lang="ts">
-import ChatView from './views/ChatView.vue'
 import SideBar from './components/SideBar.vue'
-import { useChatsStore } from './stores/chats'
-import { onBeforeMount, watch } from 'vue'
+import { useChatsStore, type Chat } from './stores/chats'
+import { onBeforeMount, watch, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 const chatsStore = useChatsStore()
@@ -35,8 +34,21 @@ function createNewChat(): void {
 }
 
 onBeforeMount(() => {
-  if (localStorage.getItem('chats')) {
-    chatsStore.chats = JSON.parse(localStorage.getItem('chats') || '[]')
+  try {
+    const storedChats = localStorage.getItem('chats')
+    if (storedChats) {
+      const parsedChats = JSON.parse(storedChats) as Chat[]
+      chatsStore.chats = parsedChats.map(chat => ({
+        ...chat,
+        messages: chat.messages.map(msg => ({
+          ...msg,
+          timestamp: msg.timestamp ? new Date(msg.timestamp) : new Date(),
+        })),
+      }))
+    }
+  } catch (error) {
+    console.error('Failed to load chats from localStorage:', error)
+    localStorage.removeItem('chats')
   }
 
   updateActiveChatFromRoute()
@@ -59,10 +71,28 @@ function updateActiveChatFromRoute(): void {
   }
 }
 
-window.addEventListener('beforeunload', () => {
-  if (chatsStore.chats.length > 0) {
-    localStorage.setItem('chats', JSON.stringify(chatsStore.chats))
+const saveChatsToStorage = () => {
+  try {
+    if (chatsStore.chats.length > 0) {
+      localStorage.setItem('chats', JSON.stringify(chatsStore.chats))
+    }
+  } catch (error) {
+    console.error('Failed to save chats to localStorage:', error)
   }
+}
+
+window.addEventListener('beforeunload', saveChatsToStorage)
+
+watch(
+  () => chatsStore.chats,
+  () => {
+    saveChatsToStorage()
+  },
+  { deep: true }
+)
+
+onUnmounted(() => {
+  window.removeEventListener('beforeunload', saveChatsToStorage)
 })
 </script>
 
