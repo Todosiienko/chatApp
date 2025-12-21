@@ -22,14 +22,41 @@
 import ChatView from './views/ChatView.vue'
 import SideBar from './components/SideBar.vue'
 import { useChatsStore } from './stores/chats'
-import { onBeforeMount } from 'vue'
-import { useRouter } from 'vue-router'
-const chatsStore = useChatsStore();
-const router = useRouter()
+import { onBeforeMount, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 
-function createNewChat() {
+const chatsStore = useChatsStore()
+const router = useRouter()
+const route = useRoute()
+
+function createNewChat(): void {
   chatsStore.activeChat = null
   router.push('/')
+}
+
+onBeforeMount(() => {
+  if (localStorage.getItem('chats')) {
+    chatsStore.chats = JSON.parse(localStorage.getItem('chats') || '[]')
+  }
+
+  updateActiveChatFromRoute()
+})
+
+watch(
+  () => route.params.id,
+  () => {
+    updateActiveChatFromRoute()
+  }
+)
+
+function updateActiveChatFromRoute(): void {
+  if (route.params.id) {
+    chatsStore.activeChat = chatsStore.chats.find(
+      chat => chat.id === route.params.id
+    ) || null
+  } else {
+    chatsStore.activeChat = null
+  }
 }
 
 window.addEventListener('beforeunload', () => {
@@ -37,13 +64,6 @@ window.addEventListener('beforeunload', () => {
     localStorage.setItem('chats', JSON.stringify(chatsStore.chats))
   }
 })
-
-onBeforeMount(() => {
-  if (localStorage.getItem('chats')) {
-    chatsStore.chats = JSON.parse(localStorage.getItem('chats') || '[]')
-  }
-})
-
 </script>
 
 <style lang="scss">
